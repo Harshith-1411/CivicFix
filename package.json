@@ -1,0 +1,9 @@
+{
+  "name": "civicfix",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix frontend install && npm --prefix frontend run build && npm --prefix backend install --omit=dev",
+    "start": "npm --prefix backend start"
+  }
+}
