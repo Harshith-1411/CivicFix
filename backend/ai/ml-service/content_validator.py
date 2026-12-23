@@ -1,12 +1,26 @@
 import cv2
 import numpy as np
 
+MAX_ANALYSIS_DIM = 512
+
+def _resize_for_analysis(image, max_dim=MAX_ANALYSIS_DIM):
+    h, w = image.shape[:2]
+    largest = max(h, w)
+    if largest <= max_dim:
+        return image
+    scale = max_dim / float(largest)
+    new_w = max(1, int(w * scale))
+    new_h = max(1, int(h * scale))
+    return cv2.resize(image, (new_w, new_h), interpolation=cv2.INTER_AREA)
+
 class ContentValidator:
     def validate_content(self, image_path):
         image = cv2.imread(image_path)
         if image is None:
-            return {"content_score": 0.0, "reason": "Unreadable image"}
+            return {"content_score": 0.0, "is_civic": False, "reason": "Unreadable image"}
 
+        # Downscale large photos to keep memory usage low on small containers
+        image = _resize_for_analysis(image)
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
 
@@ -41,16 +55,16 @@ class ContentValidator:
         edges = cv2.Canny(gray, 50, 150)
         edge_density = np.sum(edges > 0) / edges.size
 
-        content_score = min(
-            (outdoor_score * 0.5) +
-            (edge_density * 2) +
-            (texture_var / 2000),
+        content_score = float(min(
+            (float(outdoor_score) * 0.5) +
+            (float(edge_density) * 2.0) +
+            (float(texture_var) / 2000.0),
             1.0
-        )
+        ))
 
         return {
             "content_score": round(content_score, 2),
-            "is_civic": content_score > 0.5,
-            "texture_variance": round(texture_var, 2),
-            "edge_density": round(edge_density, 4)
+            "is_civic": bool(content_score > 0.5),
+            "texture_variance": round(float(texture_var), 2),
+            "edge_density": round(float(edge_density), 4)
         }

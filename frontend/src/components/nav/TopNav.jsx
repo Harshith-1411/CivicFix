@@ -72,7 +72,7 @@ export function TopNav() {
             </div>
           ) : (
             <ButtonLink to="/login" variant="primary">
-              Login
+              Log In
             </ButtonLink>
           )}
         </div>
@@ -130,7 +130,7 @@ export function TopNav() {
                 </>
               ) : (
                 <ButtonLink to="/login" variant="primary" onClick={closeMobile} style={{ width: "100%" }}>
-                  Login
+                  Log In
                 </ButtonLink>
               )}
             </div>

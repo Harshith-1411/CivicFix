@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AppLayout } from "./app/AppLayout";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
@@ -19,12 +20,18 @@ import { AdminDepartmentsPage } from "./pages/admin/AdminDepartmentsPage";
 import { AdminSettingsPage } from "./pages/admin/AdminSettingsPage";
 
 export default function App() {
+  // Wake the backend and ML service as soon as the website opens
+  useEffect(() => {
+    fetch("/api/health").catch(() => {});
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>
 
         {/* Public */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<LoginPage />} />
 
         {/* User app layout (NAVBAR HERE) */}
         <Route element={<AppLayout />}>

@@ -10,3 +10,7 @@ services:
         value: production
       - key: MONGODB_URI
         sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: AUTH_SECRET
+        sync: false

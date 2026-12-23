@@ -3,7 +3,8 @@ import { Plus, Filter, Calendar, Download, MoreVertical, User, Truck } from "luc
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 import { Badge } from "../../components/ui/Badge";
-import { STATUS, URGENCY, categoryLabel, urgencyTone } from "../../domain/issues";
+import { ImageLightbox } from "../../components/ui/ImageLightbox";
+import { STATUS, categoryLabel, getIssuePhotos, urgencyLabel, urgencyTone } from "../../domain/issues";
 import { fetchIssues } from "../../services/api";
 import "./kanbanBoardPage.css";
 
@@ -18,6 +19,7 @@ export function KanbanBoardPage() {
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState("board"); // board | list
+  const [lightboxState, setLightboxState] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -134,18 +136,50 @@ export function KanbanBoardPage() {
                   </div>
                 </div>
                 <div className="kanban-column-content">
-                  {columnIssues.map((issue) => (
-                    <Card key={issue.id} className="kanban-card">
-                      {issue.photoUrl && (
+                  {columnIssues.map((issue) => {
+                    const photos = getIssuePhotos(issue);
+                    return (
+                    <Card key={issue._id || issue.id} className="kanban-card">
+                      {photos.length > 0 && (
                         <div
                           className="kanban-card-image"
-                          style={{ backgroundImage: `url(${issue.photoUrl})` }}
-                        />
+                          style={{
+                            backgroundImage: `url(${photos[0]})`,
+                            position: "relative",
+                            cursor: "zoom-in",
+                          }}
+                          onClick={() =>
+                            setLightboxState({
+                              images: photos,
+                              index: 0,
+                              title: `${issue.id} • ${categoryLabel(issue.category)}`,
+                            })
+                          }
+                          title="Click to zoom photo"
+                        >
+                          {photos.length > 1 ? (
+                            <span
+                              style={{
+                                position: "absolute",
+                                top: 8,
+                                right: 8,
+                                padding: "2px 8px",
+                                borderRadius: 999,
+                                background: "rgba(15,23,42,0.8)",
+                                color: "#fff",
+                                fontSize: 11,
+                                fontWeight: 700,
+                              }}
+                            >
+                              {photos.length} photos
+                            </span>
+                          ) : null}
+                        </div>
                       )}
                       <div className="kanban-card-content">
                         <div className="kanban-card-header">
                           <Badge tone={urgencyTone(issue.urgency)} className="kanban-card-urgency">
-                            {issue.urgency} URGENCY
+                            {urgencyLabel(issue.urgency)} URGENCY
                           </Badge>
                           <span className="kanban-card-time">{formatTimeAgo(issue.createdAt)}</span>
                         </div>
@@ -176,7 +210,8 @@ export function KanbanBoardPage() {
                         </div>
                       </div>
                     </Card>
-                  ))}
+                  );
+                  })}
                   {columnIssues.length === 0 && (
                     <div className="kanban-empty-column">No tasks in this column</div>
                   )}
@@ -186,6 +221,16 @@ export function KanbanBoardPage() {
           })}
         </div>
       )}
+
+      {lightboxState ? (
+        <ImageLightbox
+          images={lightboxState.images}
+          currentIndex={lightboxState.index}
+          onIndexChange={(index) => setLightboxState((prev) => (prev ? { ...prev, index } : null))}
+          onClose={() => setLightboxState(null)}
+          title={lightboxState.title}
+        />
+      ) : null}
     </div>
   );
 }

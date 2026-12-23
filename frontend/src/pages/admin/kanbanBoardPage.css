@@ -205,9 +205,11 @@
 
 .kanban-card-image {
   width: 100%;
-  height: 120px;
-  background-size: cover;
+  height: 140px;
+  background-size: contain;
+  background-repeat: no-repeat;
   background-position: center;
+  background-color: #0f172a;
 }
 
 .kanban-card-content {

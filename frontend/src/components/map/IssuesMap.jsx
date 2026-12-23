@@ -1,9 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import { Card } from "../ui/Card";
 import { Badge } from "../ui/Badge";
-import { URGENCY, STATUS, urgencyTone, statusTone, categoryLabel } from "../../domain/issues";
+import { ImageLightbox } from "../ui/ImageLightbox";
+import {
+  urgencyTone,
+  urgencyLabel,
+  statusTone,
+  statusLabel,
+  categoryLabel,
+  getIssuePhotos,
+} from "../../domain/issues";
 import "leaflet/dist/leaflet.css";
 import "./issuesMap.css";
 
@@ -66,6 +74,7 @@ function MapBounds({ issues, selectedIssue }) {
 
 export function IssuesMap({ issues = [], selectedIssue, onIssueSelect }) {
   const mapRef = useRef(null);
+  const [lightboxState, setLightboxState] = useState(null);
   
   const handleIssueSelect = (issue) => {
     if (onIssueSelect) onIssueSelect(issue);
@@ -106,10 +115,11 @@ export function IssuesMap({ issues = [], selectedIssue, onIssueSelect }) {
         {issuesWithLocation.map((issue) => {
           const color = getMarkerColor(issue);
           const customIcon = createCustomIcon(color);
-          
+          const photos = getIssuePhotos(issue);
+
           return (
             <Marker
-              key={issue.id}
+              key={issue._id || issue.id}
               position={[issue.location.lat, issue.location.lng]}
               icon={customIcon}
               eventHandlers={{
@@ -123,9 +133,9 @@ export function IssuesMap({ issues = [], selectedIssue, onIssueSelect }) {
                       {issue.id}
                     </h4>
                     <div className="row" style={{ gap: "6px", marginTop: "8px" }}>
-                      <Badge tone={urgencyTone(issue.urgency)}>{issue.urgency}</Badge>
+                      <Badge tone={urgencyTone(issue.urgency)}>{urgencyLabel(issue.urgency)}</Badge>
                       <Badge tone={statusTone(issue.status)}>
-                        {issue.status === STATUS.IN_PROGRESS ? "in progress" : issue.status}
+                        {statusLabel(issue.status)}
                       </Badge>
                     </div>
                   </div>
@@ -140,18 +150,47 @@ export function IssuesMap({ issues = [], selectedIssue, onIssueSelect }) {
                       <strong>Location:</strong> {issue.locationText}
                     </p>
                   </div>
-                  {issue.photoUrl && (
-                    <img
-                      src={issue.photoUrl}
-                      alt={issue.category}
-                      style={{
-                        width: "100%",
-                        borderRadius: "8px",
-                        marginTop: "12px",
-                        maxHeight: "150px",
-                        objectFit: "cover",
-                      }}
-                    />
+                  {photos.length > 0 && (
+                    <div
+                      style={{ position: "relative", marginTop: "12px", cursor: "zoom-in" }}
+                      onClick={() =>
+                        setLightboxState({
+                          images: photos,
+                          index: 0,
+                          title: `${issue.id} • ${categoryLabel(issue.category)}`,
+                        })
+                      }
+                    >
+                      <img
+                        src={photos[0]}
+                        alt={issue.category}
+                        style={{
+                          width: "100%",
+                          borderRadius: "8px",
+                          maxHeight: "160px",
+                          objectFit: "contain",
+                          background: "#0f172a",
+                          display: "block",
+                        }}
+                      />
+                      {photos.length > 1 ? (
+                        <span
+                          style={{
+                            position: "absolute",
+                            top: 6,
+                            right: 6,
+                            padding: "2px 8px",
+                            borderRadius: 999,
+                            background: "rgba(15,23,42,0.8)",
+                            color: "#fff",
+                            fontSize: 11,
+                            fontWeight: 700,
+                          }}
+                        >
+                          {photos.length} photos
+                        </span>
+                      ) : null}
+                    </div>
                   )}
                 </div>
               </Popup>
@@ -174,6 +213,16 @@ export function IssuesMap({ issues = [], selectedIssue, onIssueSelect }) {
             <span>Resolved / Low</span>
           </div>
         </div>
+
+      {lightboxState ? (
+        <ImageLightbox
+          images={lightboxState.images}
+          currentIndex={lightboxState.index}
+          onIndexChange={(index) => setLightboxState((prev) => (prev ? { ...prev, index } : null))}
+          onClose={() => setLightboxState(null)}
+          title={lightboxState.title}
+        />
+      ) : null}
     </div>
   );
 }

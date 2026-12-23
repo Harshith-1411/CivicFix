@@ -1,30 +1,117 @@
 .issue-card {
   overflow: hidden;
   display: grid;
-  grid-template-columns: 280px 1fr;
-  min-height: 200px;
+}
+
+/* List view: horizontal thumbnail on left, details on right */
+.issue-card-list {
+  grid-template-columns: 260px 1fr;
+  min-height: 190px;
 }
 
 .issue-card-compact {
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 200px 1fr;
+  min-height: 155px;
 }
 
+/* Grid view: crisp vertical card, adaptive photo frame on top, details below */
+.issue-card-grid {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+
+/* Adaptive media frame: blurred copy behind a sharp contain image fits landscape, 1x1, and portrait cleanly */
 .issue-media {
-  background: var(--bg2);
+  position: relative;
+  background: #0f172a;
   border-right: 1px solid var(--border);
+  overflow: hidden;
+  cursor: zoom-in;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+}
+
+.issue-card-grid .issue-media {
+  border-right: none;
+  border-bottom: 1px solid var(--border);
+  aspect-ratio: 4 / 3;
+  min-height: 180px;
+  max-height: 260px;
+  width: 100%;
+}
+
+.issue-media-backdrop {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  object-fit: cover;
+  filter: blur(18px) brightness(0.72) saturate(1.1);
+  transform: scale(1.06);
+  pointer-events: none;
 }
 
 .issue-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-height: 260px;
+  object-fit: contain;
   display: block;
+  transition: transform 0.25s ease;
+}
+
+.issue-media:hover .issue-img {
+  transform: scale(1.03);
+}
+
+.issue-photo-count {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.issue-photo-zoom-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.issue-media:hover .issue-photo-zoom-hint {
+  opacity: 1;
 }
 
 .issue-content {
-  padding: 14px 14px 14px;
-  display: grid;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 
 .issue-id {
@@ -36,19 +123,22 @@
 
 .issue-title {
   font-size: 16px;
-  font-weight: 850;
+  font-weight: 800;
   text-transform: capitalize;
+  color: var(--text);
 }
 
 .issue-desc {
   color: var(--text);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.55;
+  flex: 1;
+  word-break: break-word;
 }
 
 .issue-meta {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   color: var(--muted);
   font-size: 12.5px;
 }
@@ -56,11 +146,14 @@
 .meta-item {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  word-break: break-word;
 }
 
 .issue-footer {
-  padding-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+  margin-top: auto;
 }
 
 .issue-dept {
@@ -69,15 +162,41 @@
   font-weight: 600;
 }
 
+/* Multi-column wrapper for Track Issues grid view */
+.issues-grid-view {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.issues-list-view {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
 @media (max-width: 860px) {
-  .issue-card,
+  .issue-card-list,
   .issue-card-compact {
     grid-template-columns: 1fr;
   }
-  .issue-media {
+
+  .issue-card-list .issue-media,
+  .issue-card-compact .issue-media {
     border-right: none;
     border-bottom: 1px solid var(--border);
-    height: 200px;
+    aspect-ratio: 4 / 3;
+    min-height: 180px;
+    max-height: 240px;
   }
 }
 
+@media (max-width: 480px) {
+  .issues-grid-view {
+    grid-template-columns: 1fr;
+  }
+
+  .issue-content {
+    padding: 13px;
+  }
+}

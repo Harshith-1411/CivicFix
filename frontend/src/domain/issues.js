@@ -16,33 +16,66 @@ export const CATEGORY = {
   STREETLIGHT: "streetlight",
 };
 
+function norm(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "");
+}
+
 export function urgencyTone(urgency) {
-  if (urgency === URGENCY.HIGH) return "danger";
-  if (urgency === URGENCY.MEDIUM) return "warning";
+  const u = norm(urgency);
+  if (u === "high") return "danger";
+  if (u === "medium") return "warning";
   return "info";
 }
 
+export function urgencyLabel(urgency) {
+  const u = norm(urgency);
+  if (u === "high") return "High";
+  if (u === "medium") return "Medium";
+  if (u === "low") return "Low";
+  return urgency || "";
+}
+
 export function statusTone(status) {
-  if (status === STATUS.RESOLVED) return "success";
-  if (status === STATUS.IN_PROGRESS) return "warning";
+  const s = norm(status);
+  if (s === "resolved") return "success";
+  if (s === "inprogress") return "warning";
   return "info";
 }
 
 export function statusLabel(status) {
-  if (status === STATUS.IN_PROGRESS) return "in progress";
-  return status;
+  const s = norm(status);
+  if (s === "inprogress") return "in progress";
+  if (s === "resolved") return "resolved";
+  if (s === "pending") return "pending";
+  return status || "";
 }
 
 export function categoryLabel(category) {
-  if (category === CATEGORY.STREETLIGHT) return "street light";
-  return category;
+  const c = norm(category);
+  if (c === "streetlight") return "street light";
+  if (c === "pothole") return "pothole";
+  if (c === "garbage") return "garbage";
+  return category || "";
 }
 
 export function departmentForCategory(category) {
-  // Placeholder mapping – update based on your city/municipal structure.
-  if (category === CATEGORY.GARBAGE) return "GHMC – Sanitation";
-  if (category === CATEGORY.POTHOLE) return "Roads & Transport";
-  if (category === CATEGORY.STREETLIGHT) return "Electrical Department";
+  const c = norm(category);
+  if (c === "garbage") return "GHMC – Sanitation";
+  if (c === "pothole") return "Roads & Transport";
+  if (c === "streetlight") return "Electrical Department";
   return "General";
 }
 
+export function getIssuePhotos(issue) {
+  if (!issue) return [];
+  if (Array.isArray(issue.photoUrls) && issue.photoUrls.length > 0) {
+    return issue.photoUrls.filter(Boolean);
+  }
+  if (issue.photoUrl) {
+    return [issue.photoUrl];
+  }
+  return [];
+}

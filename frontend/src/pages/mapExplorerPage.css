@@ -170,10 +170,10 @@
   width: 96px;
   height: 96px;
   border-radius: 8px;
-  background-size: cover;
+  background-size: contain;
+  background-repeat: no-repeat;
   background-position: center;
-  background-color: var(--bg2);
-  background-image: url("https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=900&h=600&fit=crop");
+  background-color: #0f172a;
   border: 1px solid var(--border);
   flex-shrink: 0;
   display: block;

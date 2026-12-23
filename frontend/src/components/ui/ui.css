@@ -107,6 +107,7 @@
 
 .field {
   display: grid;
+  align-content: start;
   gap: 6px;
 }
 
@@ -134,7 +135,13 @@
   outline: none;
   font-family: inherit;
   font-size: 14px;
+  line-height: 1.4;
   transition: all 0.2s ease;
+}
+
+.input,
+.select {
+  height: 42px;
 }
 
 .input:hover,

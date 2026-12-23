@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Menu } from "lucide-react";
-import { Outlet } from "react-router-dom";
+import { LogOut, Menu } from "lucide-react";
+import { Outlet, useNavigate } from "react-router-dom";
 import { AdminSidebar } from "../../components/admin/AdminSidebar";
 import "./adminLayout.css";
 
 export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <div className="admin-layout">
@@ -31,6 +32,16 @@ export function AdminLayout() {
             <span>Menu</span>
           </button>
           <span className="admin-mobile-title">CivicFix Admin</span>
+          <button
+            type="button"
+            className="admin-mobile-exit"
+            onClick={() => navigate("/")}
+            aria-label="Exit to homepage"
+            title="Exit to homepage"
+          >
+            <LogOut size={16} />
+            <span>Exit</span>
+          </button>
         </div>
 
         <div className="admin-main-content">

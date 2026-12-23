@@ -1,10 +1,21 @@
-import { Search, MapPin, ChevronRight, Plus } from "lucide-react";
+import { Search, MapPin, ChevronRight, Plus, Images } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { IssuesMap } from "../components/map/IssuesMap";
 import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
-import { CATEGORY, STATUS, URGENCY, urgencyTone, statusTone, categoryLabel } from "../domain/issues";
+import { ImageLightbox } from "../components/ui/ImageLightbox";
+import {
+  CATEGORY,
+  STATUS,
+  URGENCY,
+  urgencyTone,
+  urgencyLabel,
+  statusTone,
+  statusLabel,
+  categoryLabel,
+  getIssuePhotos,
+} from "../domain/issues";
 import { fetchIssues } from "../services/api";
 import "./mapExplorerPage.css";
 
@@ -14,6 +25,7 @@ export function MapExplorerPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedIssue, setSelectedIssue] = useState(null);
+  const [lightboxState, setLightboxState] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -104,42 +116,81 @@ export function MapExplorerPage() {
           ) : items.length === 0 ? (
             <div className="empty-state">No issues found. Try adjusting your filters.</div>
           ) : (
-            items.map((issue) => (
-              <div
-                key={issue._id || issue.id}
-                className={`issue-card-sidebar ${selectedIssue?._id === issue._id ? "issue-card-selected" : ""}`}
-                onClick={() => {
-                  setSelectedIssue(issue);
-                  // This will trigger map centering via IssuesMap component
-                }}
-              >
+            items.map((issue) => {
+              const photos = getIssuePhotos(issue);
+              return (
                 <div
-                  className="issue-card-image"
-                  style={{ backgroundImage: `url(${issue.photoUrl})` }}
-                />
-                <div className="issue-card-content">
-                  <div className="issue-card-header">
-                    <Badge tone={urgencyTone(issue.urgency)} className="urgency-badge">
-                      {issue.urgency} Urgency
-                    </Badge>
-                    <span className="issue-time">{formatTimeAgo(issue.createdAt)}</span>
+                  key={issue._id || issue.id}
+                  className={`issue-card-sidebar ${selectedIssue?._id === issue._id ? "issue-card-selected" : ""}`}
+                  onClick={() => {
+                    setSelectedIssue(issue);
+                  }}
+                >
+                  <div
+                    className="issue-card-image"
+                    style={{
+                      backgroundImage: `url(${photos[0] || issue.photoUrl})`,
+                      position: "relative",
+                      cursor: "zoom-in",
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (photos.length > 0) {
+                        setLightboxState({
+                          images: photos,
+                          index: 0,
+                          title: `${issue.id} • ${categoryLabel(issue.category)}`,
+                        });
+                      }
+                    }}
+                    title="Click to zoom photo"
+                  >
+                    {photos.length > 1 ? (
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: 6,
+                          right: 6,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          padding: "2px 7px",
+                          borderRadius: 999,
+                          background: "rgba(15,23,42,0.78)",
+                          color: "#fff",
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                        }}
+                      >
+                        <Images size={11} />
+                        {photos.length}
+                      </span>
+                    ) : null}
                   </div>
-                  <h3 className="issue-card-title">{categoryLabel(issue.category)}</h3>
-                  <p className="issue-card-location">
-                    <MapPin size={14} />
-                    {issue.locationText || "Unknown location"}
-                  </p>
-                  <div className="issue-card-footer">
-                    <Badge tone={statusTone(issue.status)} className="status-badge">
-                      {issue.status === STATUS.IN_PROGRESS ? "In Progress" : issue.status}
-                    </Badge>
-                    <button className="details-link">
-                      Details <ChevronRight size={14} />
-                    </button>
+                  <div className="issue-card-content">
+                    <div className="issue-card-header">
+                      <Badge tone={urgencyTone(issue.urgency)} className="urgency-badge">
+                        {urgencyLabel(issue.urgency)} Urgency
+                      </Badge>
+                      <span className="issue-time">{formatTimeAgo(issue.createdAt)}</span>
+                    </div>
+                    <h3 className="issue-card-title">{categoryLabel(issue.category)}</h3>
+                    <p className="issue-card-location">
+                      <MapPin size={14} />
+                      {issue.locationText || "Unknown location"}
+                    </p>
+                    <div className="issue-card-footer">
+                      <Badge tone={statusTone(issue.status)} className="status-badge">
+                        {statusLabel(issue.status)}
+                      </Badge>
+                      <button className="details-link">
+                        Details <ChevronRight size={14} />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
@@ -156,6 +207,16 @@ export function MapExplorerPage() {
       <section className="map-explorer-map">
         <IssuesMap issues={items} selectedIssue={selectedIssue} onIssueSelect={setSelectedIssue} />
       </section>
+
+      {lightboxState ? (
+        <ImageLightbox
+          images={lightboxState.images}
+          currentIndex={lightboxState.index}
+          onIndexChange={(index) => setLightboxState((prev) => (prev ? { ...prev, index } : null))}
+          onClose={() => setLightboxState(null)}
+          title={lightboxState.title}
+        />
+      ) : null}
     </div>
   );
 }

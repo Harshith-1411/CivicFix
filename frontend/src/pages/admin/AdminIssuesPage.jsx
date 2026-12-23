@@ -5,9 +5,17 @@ import { IssueFilters } from "../../components/issues/IssueFilters";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Card, CardBody, CardHeader } from "../../components/ui/Card";
-import { Field } from "../../components/ui/Field";
+import { ImageLightbox } from "../../components/ui/ImageLightbox";
 import { Select } from "../../components/ui/Input";
-import { STATUS, URGENCY, statusLabel, statusTone } from "../../domain/issues";
+import {
+  STATUS,
+  URGENCY,
+  categoryLabel,
+  getIssuePhotos,
+  statusLabel,
+  statusTone,
+  urgencyLabel,
+} from "../../domain/issues";
 import { fetchIssues, updateIssueStatus, updateIssueUrgency, deleteIssue } from "../../services/api";
 
 export function AdminIssuesPage() {
@@ -16,6 +24,7 @@ export function AdminIssuesPage() {
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState("");
   const [editingId, setEditingId] = useState("");
+  const [lightboxState, setLightboxState] = useState(null);
 
 
   useEffect(() => {
@@ -137,29 +146,62 @@ export function AdminIssuesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map((i) => (
+                  {items.map((i) => {
+                    const photos = getIssuePhotos(i);
+                    return (
                     <tr key={i._id || i.id}>
                       <td style={{ whiteSpace: "nowrap", fontWeight: 800 }}>{i.id}</td>
                       <td>
-                        {i.photoUrl && (
-                          <img
-                            src={i.photoUrl}
-                            alt={i.category}
-                            style={{
-                              width: "60px",
-                              height: "60px",
-                              objectFit: "cover",
-                              borderRadius: "8px",
-                              border: "1px solid var(--border)",
-                            }}
-                          />
+                        {photos.length > 0 && (
+                          <div
+                            style={{ position: "relative", width: 60, height: 60, cursor: "zoom-in" }}
+                            onClick={() =>
+                              setLightboxState({
+                                images: photos,
+                                index: 0,
+                                title: `${i.id} • ${categoryLabel(i.category)}`,
+                              })
+                            }
+                            title="Click to zoom"
+                          >
+                            <img
+                              src={photos[0]}
+                              alt={i.category}
+                              style={{
+                                width: "60px",
+                                height: "60px",
+                                objectFit: "contain",
+                                background: "#0f172a",
+                                borderRadius: "8px",
+                                border: "1px solid var(--border)",
+                                display: "block",
+                              }}
+                            />
+                            {photos.length > 1 ? (
+                              <span
+                                style={{
+                                  position: "absolute",
+                                  bottom: 2,
+                                  right: 2,
+                                  padding: "1px 5px",
+                                  borderRadius: 999,
+                                  background: "rgba(15,23,42,0.8)",
+                                  color: "#fff",
+                                  fontSize: 10,
+                                  fontWeight: 700,
+                                }}
+                              >
+                                +{photos.length - 1}
+                              </span>
+                            ) : null}
+                          </div>
                         )}
                       </td>
-                      <td style={{ textTransform: "capitalize" }}>{i.category}</td>
+                      <td style={{ textTransform: "capitalize" }}>{categoryLabel(i.category)}</td>
                       <td>
                         {editingId === i.id ? (
                           <Select
-                            value={i.urgency}
+                            value={urgencyLabel(i.urgency)}
                             onChange={(e) => {
                               setUrgency(i.id, e.target.value);
                               setEditingId("");
@@ -171,7 +213,7 @@ export function AdminIssuesPage() {
                             <option value={URGENCY.LOW}>Low</option>
                           </Select>
                         ) : (
-                          <span>{i.urgency}</span>
+                          <span>{urgencyLabel(i.urgency)}</span>
                         )}
                       </td>
                       <td>
@@ -219,13 +261,24 @@ export function AdminIssuesPage() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  );
+                  })}
                 </tbody>
               </table>
             </div>
           )}
         </CardBody>
       </Card>
+
+      {lightboxState ? (
+        <ImageLightbox
+          images={lightboxState.images}
+          currentIndex={lightboxState.index}
+          onIndexChange={(index) => setLightboxState((prev) => (prev ? { ...prev, index } : null))}
+          onClose={() => setLightboxState(null)}
+          title={lightboxState.title}
+        />
+      ) : null}
     </div>
   );
 }

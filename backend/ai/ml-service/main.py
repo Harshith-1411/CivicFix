@@ -55,14 +55,14 @@ async def analyze_image(file: UploadFile = File(...)):
         # Step 1: AI-generated detection
         # -------------------------------
         ai_result = ai_detector.detect_ai_generated(temp_path)
-        ai_prob = ai_result.get("ai_generated_probability", 0.5)
+        ai_prob = float(ai_result.get("ai_generated_probability", 0.5))
 
         # -------------------------------
         # Step 2: Civic content validation
         # -------------------------------
         content_result = content_validator.validate_content(temp_path)
-        content_score = content_result.get("content_score", 0.0)
-        is_civic = content_result.get("is_civic", False)
+        content_score = float(content_result.get("content_score", 0.0))
+        is_civic = bool(content_result.get("is_civic", False))
 
         # -------------------------------
         # Step 3: Decision logic (STRICT)
@@ -73,7 +73,7 @@ async def analyze_image(file: UploadFile = File(...)):
         # Reject AI-generated images
         if ai_prob > 0.6:
             decision = "REJECT"
-            reason = "AI-generated or synthetic image detected"
+            reason = ai_result.get("reason") or "AI-generated or synthetic image detected"
 
         # Reject non-civic / cartoon / illustration images
         elif not is_civic:
